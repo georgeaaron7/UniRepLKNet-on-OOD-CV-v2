@@ -35,4 +35,4 @@ Not a comprehensive plagiarism determination or similarity percentage. No Turnit
 
 All three authors must verify authorship, results, citations, and the final manuscript. Obtain an institutional iThenticate/Turnitin report if required by the chosen venue. Check the target journal's current template and contact-information requirements. Acceptance cannot be guaranteed; the small, single-dataset, partial-adaptation study has limited novelty and external validation.
 
-PDF SHA-256: `1956957ade0e582f388c6235f2a4450a2955cea3b2c3292e4b6f8b122168e7b4`.
+PDF SHA-256: `5ed9757791a4df0653ba858ae032fdab7344562552e58ff6c1aefde9cbe1fb31`.

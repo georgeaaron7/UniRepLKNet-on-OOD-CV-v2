@@ -156,14 +156,18 @@ for negative hidden inputs that ReLU suppresses. GELU is already smooth, with
 derivative $\Phi(x)+x\varphi(x)$, where $\Phi$ and $\varphi$ denote the normal
 distribution and density. None of these local facts orders downstream accuracy.
 
-\section{Experimental Protocol}
-\subsection{Data integrity and evaluation boundary}
-We use the authors' released \texttt{train}, \texttt{phase-1}, and
+\section{Methodology}\label{sec:methodology}
+The workflow starts with an audit of the official splits and a shared cache of
+frozen features (Fig.~\ref{fig:architecture}). We then fine-tune the five
+variants on Kaggle under matched conditions, select checkpoints and the
+configuration on phase~1, and score the retained checkpoints on phase~2.
+
+\subsection{Dataset preparation}
+We use the released \texttt{train}, \texttt{phase-1}, and
 \texttt{phase-2} classification labels for fitting, validation, and testing,
 respectively. The release contains 8,588 uniquely annotated training files,
 4,367 validation files, and 17,135 test files. We count 39 repeated identical
 training annotation rows once and leave 92 unreferenced training images unused.
-No labels are inferred from filenames.
 
 Decoded RGB hashes identify exact duplicates. A fixed test-first, then
 validation, then training priority retains one representative per hash; hashes
@@ -181,7 +185,7 @@ were known. We therefore treat this extension as exploratory rather than a new
 untouched confirmatory benchmark. No new phase-2 predictions are used to select
 epochs, configurations, or training settings.
 
-\subsection{Initialization, adaptation, and controls}
+\subsection{Matched fine-tuning on Kaggle}
 The official ImageNet-1K UniRepLKNet-P checkpoint is loaded without inference
 reparameterization. The stem, stages 1--3, and all downsampling layers remain
 in evaluation mode. Their output immediately before stage 4 is cached as
@@ -204,18 +208,14 @@ not the pretrained checkpoint or shared head initialization. The condition order
 is rotated between seeds. AdamW~\cite{loshchilov2019adamw} runs for eight epochs
 with batch 128, stage/norm learning rate $10^{-4}$, head rate $10^{-3}$, weight
 decay 0.01, cosine decay, and global gradient clipping at 1. Float16 autocast and
-gradient scaling are used. The epoch with highest validation macro-F1 is retained;
-the architecture with highest mean retained validation macro-F1 over seeds is
-locked before held-out evaluation. Earlier epochs and conditions win exact ties.
+gradient scaling are used. The equally adapted original O serves as the control.
 
 Implementation checks cover original-forward equivalence, equal parameter
 counts and initial tensors, finite backward gradients, bounded gates, cached
-prefix/tail numeric agreement, and final score/run-count assertions. All
-15 runs and 120 epochs complete on one Kaggle Tesla T4. The equally adapted
-original O is the control; a frozen encoder or ResNet with a different adaptation
-scope would not isolate these activation changes.
+prefix/tail numeric agreement, and final score/run-count assertions. The full
+ablation comprises 15 runs and 120 training epochs on one Kaggle Tesla T4.
 
-\subsection{Pairing, selection, and reported quantities}
+\subsection{Validation selection and test evaluation}
 Let $F^{\mathrm{val}}_{v,s,t}$ denote macro-F1 for variant $v$, seed $s$, and
 epoch $t$. With $\mathcal S=\{42,123,2026\}$, the two selection operations are
 \begin{equation}
@@ -224,7 +224,8 @@ epoch $t$. With $\mathcal S=\{42,123,2026\}$, the two selection operations are
  v^*&=\arg\max_v\frac{1}{3}\sum_{s\in\mathcal S}F^{\mathrm{val}}_{v,s,t^*_{v,s}}.
 \end{aligned}\label{eq:selection}
 \end{equation}
-Both decisions precede new test scoring. For test scores at these retained
+Earlier epochs and conditions win exact ties. Both decisions precede phase-2
+test scoring. For test scores at these retained
 checkpoints, the paired contrast is
 \begin{equation}
 \begin{aligned}
@@ -373,10 +374,10 @@ selection boundaries, rather than an assertion that newer activations must
 improve a pretrained large-kernel network.
 
 \section*{Acknowledgment}
-OpenAI ChatGPT (Codex) assisted experiment-code development, drafting of the
-abstract and Sections I--V, and preparation of the figure-generation code. Reported scores
-originate from executed Kaggle experiments; the figures are data-driven vector
-graphics, not generative images.
+OpenAI ChatGPT (Codex) assisted with experiment implementation and checks,
+drafting the abstract and Sections~I--V, and writing the code for
+Figs.~\ref{fig:architecture} and~\ref{fig:paired}. The reported results come
+from runs executed on Kaggle.
 
 \balance
 \bibliographystyle{IEEEtran}

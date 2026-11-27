@@ -1,5 +1,5 @@
 {
-  "pdf_sha256": "1956957ade0e582f388c6235f2a4450a2955cea3b2c3292e4b6f8b122168e7b4",
+  "pdf_sha256": "5ed9757791a4df0653ba858ae032fdab7344562552e58ff6c1aefde9cbe1fb31",
   "pages": 4,
   "all_fonts_embedded": true,
   "embedded_font_count": 14,
@@ -27,8 +27,8 @@
     },
     {
       "page": 2,
-      "left": 48.96387999999999,
-      "right": 563.0460806400002
+      "left": 48.96388,
+      "right": 563.0460906400002
     },
     {
       "page": 3,
@@ -38,7 +38,7 @@
     {
       "page": 4,
       "left": 48.96388,
-      "right": 563.0460806400001
+      "right": 563.0460806400002
     }
   ],
   "visual_review": "Render all four pages and inspect separately after editing; automated bounds do not detect every overlap."
