@@ -1,5 +1,15 @@
 # UniRepLKNet-P on OOD-CV-v2
 
+**Faculty-requested extension (27 November 2026):** a controlled LarK activation
+ablation is being executed on Kaggle. Compare the equally fine-tuned original
+with SE ReLU→SiLU, sigmoid→hard-sigmoid, both changes, and FFN GELU→SiLU, using
+three paired seeds. Only the final stage's two LarK blocks are changed and trained;
+the earlier prefix is fixed. No activation-related improvement is claimed before
+the run completes. [Protocol](docs/activation_study_protocol.md),
+[faculty explanation](docs/faculty_activation_brief.md),
+[new notebook](notebooks/unireplknet_activation_ablation.ipynb), and
+[Kaggle editor](https://www.kaggle.com/code/aarooongeorge/unireplknet-lark-activation-ablation-on-ood-cv-v2/edit).
+
 A completed Kaggle computer vision project combining an existing model from one
 IEEE Transactions paper with an existing dataset from another. Both source
 journal publications fall within 2024–2026:
@@ -17,6 +27,9 @@ this is not proof of a world-first combination. See
 [source verification and novelty audit](docs/ieee_source_verification.md).
 
 ## Completed experiment
+
+The results in this section belong to the **original frozen-transfer study**.
+They are not results of the activation ablation, which has its own matched control.
 
 [Open saved Kaggle Version 1](https://www.kaggle.com/code/aarooongeorge/unireplknet-on-ood-cv-v2-tpami-transfer-study?scriptVersionId=367303127).
 The notebook is private in the signed-in account. All model computation ran on

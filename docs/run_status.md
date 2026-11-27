@@ -1,5 +1,25 @@
 # Execution status
 
+## Faculty activation extension — 27 November 2026
+
+The updated request requires a model architecture change and an explicit original
+vs modified comparison. `notebooks/unireplknet_activation_ablation.ipynb` implements
+five matched conditions, three paired seeds, and eight-epoch final-stage
+fine-tuning. Source and protocol were committed before execution (`ebc308f`).
+Both original source publications remain IEEE TPAMI 2025 / 2024.
+
+Kaggle editor:
+https://www.kaggle.com/code/aarooongeorge/unireplknet-lark-activation-ablation-on-ood-cv-v2/edit
+
+Import from the pinned GitHub notebook URL succeeded. The GPU runtime was verified
+as Tesla T4 (14.56 GiB). The release and manifest hashes match the earlier run.
+Architecture checks passed with 4,770,058 trainable parameters per condition.
+A dtype-only cache assertion was corrected before training (`8888775`), and the
+actual prefix/tail numeric checks then passed. All 15 paired fine-tuning runs are
+in progress. No activation-improvement claim is made before their evaluation. The previous frozen-transfer
+scores below belong to the earlier experiment, not the activation variants.
+See `activation_study_protocol.md` and `faculty_activation_brief.md`.
+
 ## Current publication requirement
 
 Both source papers must be IEEE Transactions publications from 2024–2026.
