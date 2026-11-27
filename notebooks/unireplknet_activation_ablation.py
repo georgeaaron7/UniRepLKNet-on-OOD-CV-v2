@@ -895,7 +895,8 @@ Run the self-contained Kaggle notebook. Keep Internet and a GPU enabled; one GPU
 is used. Official code and pretrained weights are pinned. Saved artifacts include
 every epoch/seed metric, validation selection lock, held-out probabilities,
 per-class/group metrics, activation-site checks, diagnostics, figures, environment,
-and the selected seed-42 stage-4 checkpoint. Rebuild the same tail with `make_tail`,
+and the validation-selected seed-42 stage-4 checkpoint plus the other predeclared
+candidate seed-42 checkpoints (exploratory comparison artifacts). Rebuild the same tail with `make_tail`,
 load its state_dict, and combine with the pinned frozen prefix and preprocessing.
 Raw dataset images, the common prefix cache, and pretrained weights are not bundled.
 The selected checkpoint is one seed, not an ensemble or independently deployed model.
@@ -909,8 +910,19 @@ assert ((metrics[["accuracy", "macro_f1"]] >= 0) & (metrics[["accuracy", "macro_
 assert json.loads((OUT / "selection_locked_before_test.json").read_text())["variant"] == recommended
 write_json(OUT / "run_complete.json", {"status": "complete", "conditions": len(metrics), "run_hash": RUN_HASH,
                                       "selected": recommended, "completed_utc": datetime.now(timezone.utc).isoformat()})
+for candidate in VARIANTS:
+    if candidate != recommended:
+        saved_state = torch.load(checkpoint_for(candidate, 42), map_location="cpu", weights_only=True)
+        torch.save({**saved_state, "sources": SOURCE, "preprocessing": PREPROCESSING,
+                    "classes": CLASSES, "variant_config": VARIANTS[candidate]},
+                   OUT / f"{candidate}_stage4_seed42.pt")
 bundle_path = shutil.make_archive(str(OUT), "zip", root_dir=OUT)
-display(Markdown(report))
+import base64
+import re
+def embed_report_image(match):
+    data = base64.b64encode((OUT / match.group(2)).read_bytes()).decode("ascii")
+    return f"![{match.group(1)}](data:image/png;base64,{data})"
+display(Markdown(re.sub(r"!\[(.*?)\]\(([^)]+\.png)\)", embed_report_image, report)))
 print("ACTIVATION ABLATION COMPLETE", flush=True)
 display(FileLink(str(OUT / "activation_report.md")))
 display(FileLink(bundle_path))
