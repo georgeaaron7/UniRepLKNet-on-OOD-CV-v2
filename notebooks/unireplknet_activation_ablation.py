@@ -397,7 +397,7 @@ reference.to(DEVICE)
 one = Images()[0].unsqueeze(0).to(DEVICE)
 with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
     direct_prefix = prefix_forward(reference, one)
-    torch.testing.assert_close(direct_prefix, LATENTS[:1], atol=.02, rtol=.02)
+    torch.testing.assert_close(direct_prefix, LATENTS[:1].to(direct_prefix.dtype), atol=.02, rtol=.02)
     a = F.normalize(reference.norm(reference.stages[3](direct_prefix).mean((-2, -1))).float(), dim=-1)
     tail_check = copy.deepcopy(template).eval().to(DEVICE)
     b = tail_check.features(LATENTS[:1])
