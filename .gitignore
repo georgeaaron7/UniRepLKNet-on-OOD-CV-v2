@@ -5,3 +5,10 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
+/tmp/
+/output/pdf/*.aux
+/output/pdf/*.blg
+/output/pdf/*.log
+/output/pdf/*.out
+/output/pdf/*.xdv
+/output/pdf/*.bbl

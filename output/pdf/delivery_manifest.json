@@ -1,0 +1,17 @@
+{
+  "pdf": "activation_letter.pdf",
+  "pdf_sha256": "1956957ade0e582f388c6235f2a4450a2955cea3b2c3292e4b6f8b122168e7b4",
+  "source_archive": "activation_letter_source.zip",
+  "source_archive_sha256": "cd9e6a910eb83060a7b84b38e984cd158450dd8344163ff065a9124308841458",
+  "page_count": 4,
+  "source_files": 29,
+  "current_bounded_overlap_report_included": true,
+  "format": "IEEEtran journal, 10 pt, two columns, US letter, references included",
+  "author_order": [
+    "Alstin Oomen Jacob",
+    "Aaron George",
+    "Pradeep Kumar Das"
+  ],
+  "affiliation": "Department of Electronics and Communication Engineering, National Institute of Technology Warangal, Warangal, India",
+  "publication_status": "Repository manuscript for author review; no journal submission performed"
+}

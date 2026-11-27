@@ -1,0 +1,137 @@
+{
+  "scope": "Local exact-phrase comparison against eight retrieved primary-source preprints; references excluded from manuscript body.",
+  "limitations": "Not a comprehensive plagiarism determination or similarity percentage. No Turnitin, iThenticate, closed publisher corpus, semantic-plagiarism engine, or whole-web coverage. Ideas, equations, and source attribution require human review.",
+  "manuscript_sha256": "1956957ade0e582f388c6235f2a4450a2955cea3b2c3292e4b6f8b122168e7b4",
+  "pages": 4,
+  "body_tokens": 2485,
+  "sources": [
+    {
+      "source": "model",
+      "url": "https://arxiv.org/html/2410.08049v1",
+      "status": "checked",
+      "exact_word_windows": {
+        "8": {
+          "distinct_matching_windows": 0
+        },
+        "13": {
+          "distinct_matching_windows": 0
+        },
+        "20": {
+          "distinct_matching_windows": 0
+        }
+      }
+    },
+    {
+      "source": "dataset",
+      "url": "https://arxiv.org/html/2304.10266v2",
+      "status": "checked",
+      "exact_word_windows": {
+        "8": {
+          "distinct_matching_windows": 0
+        },
+        "13": {
+          "distinct_matching_windows": 0
+        },
+        "20": {
+          "distinct_matching_windows": 0
+        }
+      }
+    },
+    {
+      "source": "swish",
+      "url": "https://arxiv.org/html/1710.05941v2",
+      "status": "checked",
+      "exact_word_windows": {
+        "8": {
+          "distinct_matching_windows": 0
+        },
+        "13": {
+          "distinct_matching_windows": 0
+        },
+        "20": {
+          "distinct_matching_windows": 0
+        }
+      }
+    },
+    {
+      "source": "gelu",
+      "url": "https://arxiv.org/html/1606.08415v5",
+      "status": "checked",
+      "exact_word_windows": {
+        "8": {
+          "distinct_matching_windows": 0
+        },
+        "13": {
+          "distinct_matching_windows": 0
+        },
+        "20": {
+          "distinct_matching_windows": 0
+        }
+      }
+    },
+    {
+      "source": "mobilenet",
+      "url": "https://arxiv.org/html/1905.02244v5",
+      "status": "checked",
+      "exact_word_windows": {
+        "8": {
+          "distinct_matching_windows": 0
+        },
+        "13": {
+          "distinct_matching_windows": 0
+        },
+        "20": {
+          "distinct_matching_windows": 0
+        }
+      }
+    },
+    {
+      "source": "se",
+      "url": "https://arxiv.org/html/1709.01507v4",
+      "status": "checked",
+      "exact_word_windows": {
+        "8": {
+          "distinct_matching_windows": 0
+        },
+        "13": {
+          "distinct_matching_windows": 0
+        },
+        "20": {
+          "distinct_matching_windows": 0
+        }
+      }
+    },
+    {
+      "source": "grn",
+      "url": "https://arxiv.org/html/2301.00808v1",
+      "status": "checked",
+      "exact_word_windows": {
+        "8": {
+          "distinct_matching_windows": 0
+        },
+        "13": {
+          "distinct_matching_windows": 0
+        },
+        "20": {
+          "distinct_matching_windows": 0
+        }
+      }
+    },
+    {
+      "source": "adamw",
+      "url": "https://arxiv.org/html/1711.05101v3",
+      "status": "checked",
+      "exact_word_windows": {
+        "8": {
+          "distinct_matching_windows": 0
+        },
+        "13": {
+          "distinct_matching_windows": 0
+        },
+        "20": {
+          "distinct_matching_windows": 0
+        }
+      }
+    }
+  ]
+}

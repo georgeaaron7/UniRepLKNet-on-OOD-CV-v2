@@ -1,0 +1,75 @@
+% Original vector schematic based on the pinned implementation.
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\scriptsize,
+ box/.style={draw=ink!75,fill=white,align=center,inner sep=1.3pt,minimum height=4.7mm},
+ frozen/.style={box,fill=ink!6}, train/.style={box,draw=teal,fill=teal!9},
+ change/.style={box,draw=amber,fill=amber!13},
+ flow/.style={->,draw=ink!80,line width=.45pt}]
+\path[use as bounding box] (-1,-7) rectangle (181,81);
+\draw[ink!18] (45,-5)--(45,76) (107,-5)--(107,76);
+\node[font=\footnotesize\bfseries,anchor=west,text=ink] at (1,79) {(a) Adaptation scope};
+\node[font=\footnotesize\bfseries,anchor=west,text=ink] at (49,79) {(b) Stage-4 LarK block};
+\node[font=\footnotesize\bfseries,anchor=west,text=ink] at (111,79) {(c) SE activation sites};
+\node at (21,71) {RGB $3\times224\times224$};
+\node[frozen,minimum width=36mm] (stem) at (21,62) {Stem: two $3\times3$, stride 2};
+\node[frozen,minimum width=36mm] (s1) at (21,52) {Stage 1: $2\times$ SmaK\\$64\times56\times56$};
+\node[frozen,minimum width=36mm] (s2) at (21,40) {Stage 2: $2\times$ LarK\\$128\times28\times28$};
+\node[frozen,minimum width=36mm] (s3) at (21,28) {Stage 3: $6\times$ LarK\\$256\times14\times14$};
+\node[frozen,minimum width=36mm] (cache) at (21,16) {Frozen downsample + cache\\$512\times7\times7$, float16};
+\node[train,minimum width=36mm] (s4) at (21,4) {Stage 4: $2\times$ LarK, $C=512$};
+\node[train,minimum width=36mm] (head) at (21,-4) {Pool $\to$ norm $\to\ell_2\to$ head};
+\draw[flow] (21,68)--(stem);
+\foreach \a/\b in {stem/s1,s1/s2,s2/s3,s3/cache,cache/s4,s4/head} \draw[flow] (\a)--(\b);
+\node[fill=white,inner sep=.4pt,font=\tiny] at (21,46) {frozen $\downarrow2$};
+\node[fill=white,inner sep=.4pt,font=\tiny] at (21,34) {frozen $\downarrow2$};
+\draw[teal,dashed] (1,10)--(41,10);
+\node at (78,71) {$x:\ 512\times7\times7$};
+\draw[ink!70,fill=ink!3] (51,51) rectangle (104,66);
+\node[font=\tiny,anchor=west] at (52,64) {DW branches: kernel size $k$ / dilation $r$};
+\draw[ink!65] (54,61)--(101,61);
+\foreach \xx/\kk/\rr in {55/13/1,64/5/1,73/7/2,82/3/3,91/3/4,100/3/5} {
+ \node[box,font=\tiny,minimum width=7mm,inner sep=.5pt] (b\xx) at (\xx,57) {$\kk/\rr$\\BN};
+ \draw[ink!65] (\xx,61)--(b\xx.north) (b\xx.south)--(\xx,53);
+}
+\draw[ink!65] (55,53)--(100,53);
+\node[fill=white,inner sep=.3pt,font=\tiny] at (78,53) {$\sum$};
+\node[box,minimum width=36mm] (bn) at (78,46) {BN};
+\node[change,minimum width=36mm] (se) at (78,39) {SE: hidden $\phi$, gate $g$};
+\node[box,minimum width=36mm] (expand) at (78,32) {Linear: $512\to2048$};
+\node[change,minimum width=36mm] (psi) at (78,25) {$\psi$: GELU $\to$ SiLU (F only)};
+\node[box,minimum width=36mm] (grn) at (78,18) {GRN (unchanged)};
+\node[box,minimum width=36mm] (project) at (78,11) {Linear: $2048\to512$; BN};
+\node[box,minimum width=36mm] (scale) at (78,4) {Layer scale};
+\node[circle,draw=ink,inner sep=0pt,minimum size=3.5mm] (add) at (78,-3) {$+$};
+\draw[flow] (78,68)--(102,68)--(102,61)--(101,61);
+\draw[ink!65] (78,53)--(78,51);
+\draw[flow] (78,51)--(bn);
+\foreach \a/\b in {bn/se,se/expand,expand/psi,psi/grn,grn/project,project/scale,scale/add} \draw[flow] (\a)--(\b);
+\draw[flow] (78,68)--(48,68)--(48,-3)--(add);
+\draw[flow] (add)--(78,-7);
+\node at (126,71) {$u$};
+\node[box,minimum width=25mm] (pool) at (126,63) {Global avg. pool};
+\node[box,minimum width=27mm] (down) at (164,63) {$W_d:\ 512\to128$};
+\node[change,minimum width=27mm] (phi) at (164,52) {$\phi$: ReLU / SiLU};
+\node[box,minimum width=27mm] (up) at (164,41) {$W_u:\ 128\to512$};
+\node[change,minimum width=28mm] (gate) at (126,41) {$g$: sigmoid / hard};
+\node[circle,draw=ink,inner sep=0pt,minimum size=4mm] (mul) at (126,31) {$\times$};
+\draw[flow] (126,68)--(pool);
+\draw[flow] (pool)--(down);
+\draw[flow] (down)--(phi);
+\draw[flow] (phi)--(up);
+\draw[flow] (up)--node[above,font=\tiny] {$z$}(gate);
+\draw[flow] (gate)--(mul);
+\draw[flow] (126,68)--(110,68)--(110,31)--(mul);
+\draw[flow] (mul)--(126,27) node[below,font=\tiny] {$v=u\odot g(z)$};
+\node[align=center,font=\tiny] at (163,30) {Amber = ablation sites\\All widths retained};
+\begin{axis}[at={(113mm,-3mm)},anchor=south west,width=66mm,height=28mm,
+ xmin=-5,xmax=5,ymin=-.05,ymax=1.05,axis lines=left,
+ xtick={-3,0,3},ytick={0,.5,1},tick label style={font=\tiny},
+ label style={font=\tiny},xlabel={$z$},ylabel={$g(z)$},
+ xlabel style={at={(axis description cs:1,0)},anchor=west},
+ ylabel style={at={(axis description cs:0,1)},anchor=south,rotate=-90},
+ legend style={font=\tiny,draw=none,fill=none,at={(.5,1.03)},anchor=south,legend columns=2},samples=101]
+\addplot[teal,line width=.8pt,domain=-5:5] {1/(1+exp(-x))};\addlegendentry{sigmoid}
+\addplot[amber,dashed,line width=.8pt] coordinates {(-5,0)(-3,0)(3,1)(5,1)};\addlegendentry{hard-sigmoid}
+\end{axis}
+\end{tikzpicture}

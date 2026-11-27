@@ -1,0 +1,132 @@
+{
+  "title": [
+    "ConvNeXt V2: Co-designing and Scaling ConvNets with Masked Autoencoders"
+  ],
+  "DOI": "10.1109/cvpr52729.2023.01548",
+  "author": [
+    {
+      "given": "Sanghyun",
+      "family": "Woo",
+      "sequence": "first",
+      "affiliation": [
+        {
+          "name": "KAIST"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Shoubhik",
+      "family": "Debnath",
+      "sequence": "additional",
+      "affiliation": [
+        {
+          "name": "Meta AI, FAIR"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Ronghang",
+      "family": "Hu",
+      "sequence": "additional",
+      "affiliation": [
+        {
+          "name": "Meta AI, FAIR"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Xinlei",
+      "family": "Chen",
+      "sequence": "additional",
+      "affiliation": [
+        {
+          "name": "Meta AI, FAIR"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Zhuang",
+      "family": "Liu",
+      "sequence": "additional",
+      "affiliation": [
+        {
+          "name": "Meta AI, FAIR"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "In So",
+      "family": "Kweon",
+      "sequence": "additional",
+      "affiliation": [
+        {
+          "name": "KAIST"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "Saining",
+      "family": "Xie",
+      "sequence": "additional",
+      "affiliation": [
+        {
+          "name": "New York University"
+        }
+      ],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    }
+  ],
+  "container-title": [
+    "2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)"
+  ],
+  "published": {
+    "date-parts": [
+      [
+        2023,
+        6
+      ]
+    ]
+  },
+  "page": "16133-16142"
+}

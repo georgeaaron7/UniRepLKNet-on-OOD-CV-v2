@@ -1,0 +1,384 @@
+\documentclass[10pt,journal,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usepackage{graphicx,booktabs,multirow}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\definecolor{ink}{HTML}{24445D}
+\definecolor{teal}{HTML}{256E77}
+\definecolor{amber}{HTML}{B06026}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Activation Placement in Large-Kernel Transfer: A Controlled Study on OOD-CV-v2},
+pdfauthor={Alstin Oomen Jacob, Aaron George, Pradeep Kumar Das},
+pdfsubject={Controlled final-stage activation ablation with exploratory OOD-CV-v2 results}}
+\usepackage{balance}
+\input{generated/numbers}
+\pagestyle{plain}
+\title{Activation Placement in Large-Kernel Transfer:\\A Controlled Study on OOD-CV-v2}
+\author{Alstin Oomen Jacob, Aaron George, and Pradeep Kumar Das%
+\thanks{All authors are with the Department of Electronics and Communication Engineering, National Institute of Technology Warangal, Warangal, India.}}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+Activation substitution is inexpensive to implement, but its value in a pretrained
+large-kernel network depends on where it is applied and how checkpoints are
+selected. We study five parameter-neutral configurations of UniRepLKNet-P on
+OOD-CV-v2: the original, SiLU in squeeze-and-excitation (SE), hard-sigmoid channel
+gating, their combination, and SiLU in the feed-forward network (FFN). A matched
+last-stage adaptation protocol uses three paired seeds, identical initialization,
+and eight epochs per run. Hard-sigmoid records \HardFone\% mean test macro-F1,
+against \BaseFone\% for the original, an exploratory \HardGain{} percentage-point
+difference. However, the original ranks first on validation and remains the
+validation-selected configuration. FFN substitution reduces mean macro-F1 by
+\FFNLoss{} points. An elementary gate-perturbation bound and measured activation
+diagnostics characterize the changes without attributing performance to larger
+gradients. The findings support location-specific ablation and explicit separation
+of validation selection from retrospective test comparisons.
+\end{abstract}
+\begin{IEEEkeywords}
+Activation functions, large-kernel convolution, squeeze-and-excitation, distribution shift, transfer learning.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{L}{arge}-kernel convolutional networks offer an alternative to
+deep stacks of small spatial filters. UniRepLKNet combines this design with
+channel modulation and feed-forward processing~\cite{zhang2025kernels}. Its
+pretrained weights make compact transfer studies feasible, but activation
+substitution after pretraining requires controlled evaluation.
+
+OOD-CV-v2 provides natural images with annotated changes in pose, shape,
+texture, context, weather, and occlusion~\cite{zhao2024oodcv}. We use its ten-class
+classification release to examine a narrowly specified question: under a fixed,
+short last-stage adaptation budget, do activation changes in UniRepLKNet-P improve
+the resulting classifier?
+
+SE networks established input-dependent channel weighting~\cite{hu2018se}.
+Swish/SiLU~\cite{ramachandran2017swish} and GELU~\cite{hendrycks2016gelu} provide
+smooth alternatives to rectification, whereas MobileNetV3 uses hard nonlinearities
+to approximate smooth gates~\cite{howard2019mobilenet}. These results motivate
+candidates, not an expectation of general superiority. In particular, replacing
+a bounded sigmoid gate with an unbounded feature activation changes its role.
+
+Our contribution is a controlled, parameter-neutral adaptation study of the
+two final-stage LarK blocks. The five conditions separate the SE hidden
+activation, SE output gate, and FFN activation; paired seeds and shared
+initialization limit training confounds. We also characterize the gate's initial
+perturbation and report validation activation statistics. The resulting evidence
+includes a small favorable test difference, a negative FFN result, and a
+validation/test ranking mismatch. Code, recorded metrics, and execution
+provenance are available in~\cite{artifact}. The scope is an exploratory ablation,
+not a claim of a universally novel block or state-of-the-art robustness.
+
+\section{Activation Variants and Perturbation Analysis}
+\subsection{Locations and matched architecture}
+Let $u\in\mathbb R^{C\times H\times W}$ be the feature map entering an SE unit.
+With global average pooling $p(\cdot)$, the channel bottleneck produces
+\begin{equation}
+\begin{aligned}
+ h &= W_d p(u)+b_d,\\
+ z &= W_u\phi(h)+b_u,\qquad v=u\odot g(z).
+\end{aligned}\label{eq:gate}
+\end{equation}
+where channel gates are broadcast spatially. The original uses
+$\phi(x)=\max(0,x)$ and $g(x)=\sigma(x)=(1+e^{-x})^{-1}$.
+The FFN expands channels, applies GELU and global response normalization (GRN),
+then projects them back before the residual addition. GRN is retained as in
+the official implementation~\cite{woo2023convnext}.
+The adapted stage has 512 channels, a 128-channel SE bottleneck, and FFN width
+2,048; its main depthwise kernels are $13\times13$.
+
+We define the conditions in Table~\ref{tab:variants}. SiLU is
+$q(x)=x\sigma(x)$, and the hard-sigmoid gate is
+\begin{equation}
+ r(x)=\min\{1,\max\{0,x/6+1/2\}\}.\label{eq:hard}
+\end{equation}
+The SE single changes form a $2\times2$ factorial comparison with their combined
+condition. The FFN condition changes only GELU to SiLU. All convolutional kernels,
+channel widths, GRN layers, residual paths, and stem activations remain fixed by
+design. Figure~\ref{fig:architecture} identifies the adaptation boundary. The
+implementation replaces the SE forward computation explicitly: the reference
+sigmoid is a functional call, which a module-only replacement would miss.
+
+\begin{table}[t]
+\caption{Predeclared configurations; changes apply only to stage 4.}
+\label{tab:variants}
+\centering\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+ID & SE hidden $\phi$ & SE gate $g$ & FFN \\
+\midrule
+O & ReLU & sigmoid & GELU \\
+S & SiLU & sigmoid & GELU \\
+H & ReLU & hard-sigmoid & GELU \\
+SH & SiLU & hard-sigmoid & GELU \\
+F & ReLU & sigmoid & SiLU \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering\resizebox{\textwidth}{!}{\input{figures/architecture}}
+\caption{Original schematic of the implemented adaptation, based on UniRepLKNet~\cite{zhang2025kernels}.
+(a) Gray denotes the shared frozen prefix; stage 4, final norm, and head are trainable.
+(b) Each final-stage LarK block retains six depthwise convolution--BN branches,
+their sum, GRN, and residual path. The unfused training graph is used; inference
+reparameterization is not evaluated. (c) SE exposes hidden activation $\phi$ and
+bounded gate $g$; the inset compares analytic gate responses. Amber marks ablation
+sites, not simultaneous changes in every condition (Table~\ref{tab:variants}).}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Bounded change is not a performance guarantee}
+For fixed $u$ and $z$, hard-sigmoid changes SE modulation by a bounded amount:
+\begin{equation}
+\begin{aligned}
+ \|u\odot[r(z)-\sigma(z)]\|_F&\leq\epsilon\|u\|_F,\\
+ \epsilon=\frac{1}{2\sqrt3}-\frac{\log(2+\sqrt3)}{6}&\simeq0.06918.
+\end{aligned}\label{eq:bound}
+\end{equation}
+To verify the scalar bound, symmetry reduces the analysis to nonnegative inputs.
+Inside $(0,3)$, stationary errors satisfy
+$\sigma(x)[1-\sigma(x)]=1/6$, yielding $x=\log(2+\sqrt3)$.
+The absolute error there is $\epsilon$; the error at $x=3$ is
+$1/(1+e^3)\simeq0.04743$ and decreases beyond the clipping boundary. Applying
+the scalar maximum to each channel gives~\eqref{eq:bound}.
+This elementary approximation property concerns shared inputs and weights.
+It neither bounds end-to-end classification error nor compares logits after
+the variants have been trained separately.
+
+The local derivatives also differ: sigmoid has derivative $g(1-g)\leq1/4$;
+hard-sigmoid has derivative $1/6$ inside $(-3,3)$ and zero outside. SiLU has
+derivative $\sigma(x)+x\sigma(x)[1-\sigma(x)]$, which can preserve sensitivity
+for negative hidden inputs that ReLU suppresses. GELU is already smooth, with
+derivative $\Phi(x)+x\varphi(x)$, where $\Phi$ and $\varphi$ denote the normal
+distribution and density. None of these local facts orders downstream accuracy.
+
+\section{Experimental Protocol}
+\subsection{Data integrity and evaluation boundary}
+We use the authors' released \texttt{train}, \texttt{phase-1}, and
+\texttt{phase-2} classification labels for fitting, validation, and testing,
+respectively. The release contains 8,588 uniquely annotated training files,
+4,367 validation files, and 17,135 test files. We count 39 repeated identical
+training annotation rows once and leave 92 unreferenced training images unused.
+No labels are inferred from filenames.
+
+Decoded RGB hashes identify exact duplicates. A fixed test-first, then
+validation, then training priority retains one representative per hash; hashes
+with conflicting class labels would be excluded. No conflicting labels occur,
+and 308 validation duplicates are removed, leaving 8,588/4,059/17,135 images.
+The held-out partition contains both released IID and nuisance-shift groups;
+its aggregate score is not an OOD-only score. Exact hashing does not eliminate
+related scenes or near-duplicate crops. The image/split manifest hash and source
+pins are included in the artifact record~\cite{artifact}.
+
+The full phase-1 label set selects checkpoints and architecture. Accordingly,
+this is supervised transfer with shifted-domain validation, not source-only
+domain generalization. Earlier frozen-transfer test results from the same project
+were known. We therefore treat this extension as exploratory rather than a new
+untouched confirmatory benchmark. No new phase-2 predictions are used to select
+epochs, configurations, or training settings.
+
+\subsection{Initialization, adaptation, and controls}
+The official ImageNet-1K UniRepLKNet-P checkpoint is loaded without inference
+reparameterization. The stem, stages 1--3, and all downsampling layers remain
+in evaluation mode. Their output immediately before stage 4 is cached as
+float16 tensors of size $512\times7\times7$. Both stage-4 LarK blocks, the final
+normalization, and the ten-class head are trainable, totaling 4,770,058 parameters
+for every condition. Prefix batch-normalization statistics remain fixed; the
+trainable stage follows the same batch-normalization adaptation policy in all runs.
+
+Images are resized to shorter side 256 and center-cropped to 224 pixels, with
+ImageNet channel normalization. No stochastic image augmentation is applied.
+After the final stage, global pooling and final normalization produce features
+that are $\ell_2$-normalized before the classifier. A class-balanced logistic
+regression with fixed $C=1$, fitted on original training features only,
+initializes the same linear head for every run. Its value was fixed from the
+earlier study, not tuned on this extension's test predictions.
+
+For each of seeds 42, 123, and 2026, all conditions begin with identical learned
+tensor values and see the same minibatch permutation. Seeds vary training order,
+not the pretrained checkpoint or shared head initialization. The condition order
+is rotated between seeds. AdamW~\cite{loshchilov2019adamw} runs for eight epochs
+with batch 128, stage/norm learning rate $10^{-4}$, head rate $10^{-3}$, weight
+decay 0.01, cosine decay, and global gradient clipping at 1. Float16 autocast and
+gradient scaling are used. The epoch with highest validation macro-F1 is retained;
+the architecture with highest mean retained validation macro-F1 over seeds is
+locked before held-out evaluation. Earlier epochs and conditions win exact ties.
+
+Implementation checks cover original-forward equivalence, equal parameter
+counts and initial tensors, finite backward gradients, bounded gates, cached
+prefix/tail numeric agreement, and final score/run-count assertions. All
+15 runs and 120 epochs complete on one Kaggle Tesla T4. The equally adapted
+original O is the control; a frozen encoder or ResNet with a different adaptation
+scope would not isolate these activation changes.
+
+\subsection{Pairing, selection, and reported quantities}
+Let $F^{\mathrm{val}}_{v,s,t}$ denote macro-F1 for variant $v$, seed $s$, and
+epoch $t$. With $\mathcal S=\{42,123,2026\}$, the two selection operations are
+\begin{equation}
+\begin{aligned}
+ t^*_{v,s}&=\arg\max_{1\leq t\leq8}F^{\mathrm{val}}_{v,s,t},\\
+ v^*&=\arg\max_v\frac{1}{3}\sum_{s\in\mathcal S}F^{\mathrm{val}}_{v,s,t^*_{v,s}}.
+\end{aligned}\label{eq:selection}
+\end{equation}
+Both decisions precede new test scoring. For test scores at these retained
+checkpoints, the paired contrast is
+\begin{equation}
+\begin{aligned}
+ d_{v,s}&=F^{\mathrm{test}}_{v,s,t^*_{v,s}}-
+ F^{\mathrm{test}}_{O,s,t^*_{O,s}},\\
+ D_v&=\frac{1}{3}\sum_{s\in\mathcal S}d_{v,s}.
+\end{aligned}\label{eq:paired}
+\end{equation}
+Multiplying $D_v$ by 100 gives percentage points. Paired-difference SD differs
+from per-condition SD (Table~\ref{tab:results}). Shared seeds align minibatches;
+activations still change gradients and subsequent batch-normalization states.
+
+Macro-F1 is computed per fitted model as the unweighted mean over ten classes,
+with undefined class F1 assigned zero, then averaged across seeds. Predictions
+are not pooled into an ensemble.
+
+The artifact pins model code revision \texttt{b5677d8} and checkpoint revision
+\texttt{af190f72}; execution records identify PyTorch 2.11.0 with CUDA 13.0,
+\texttt{timm} 1.0.31, and the T4 device. Source checks, preprocessing, epoch logs,
+and the pre-test selection record support auditing independently of the
+manuscript's rounded tables.
+
+\section{Results and Interpretation}
+\subsection{Aggregate and paired comparisons}
+Table~\ref{tab:results} reports every predeclared condition. Accuracy is the
+fraction of correct predictions; mean and sample SD describe three paired
+training-order seeds. Figure~\ref{fig:paired} shows within-seed test differences.
+
+\begin{table}[t]
+\caption{Three-seed means (\%); test SD follows $\pm$. Gains are macro-F1
+percentage points relative to equally adapted O. Bold marks each column's
+highest mean: O is validation-selected; H is the retrospective test best.}
+\label{tab:results}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ID & Val. F1 & Test accuracy & Test macro-F1 & Gain \\
+\midrule
+\ResultTableRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+H records the largest mean test macro-F1, \HardFone\%, against \BaseFone\%
+for O, with \HardGain{} points mean paired difference and 0.0363 points paired
+SD. All three H--O differences are positive (0.2568, 0.1866, and 0.2373 points).
+Its mean accuracy difference is 0.5214 points. S also has a small positive test
+difference, while SH is almost unchanged. F loses \FFNLoss{} macro-F1 points
+and has substantially greater seed variability. The SE interaction contrast,
+$F_{SH}-F_S-F_H+F_O$, averages $-0.3572$ points, indicating that the two SE
+substitutions do not have additive test benefits under this recipe.
+
+\begin{figure}[t]
+\centering\input{figures/paired_gains}
+\caption{Paired test macro-F1 differences from O (percentage points). Markers
+denote seeds 42, 123, and 2026; diamonds denote their mean. The SE and FFN panels
+use different horizontal scales. These are descriptive fixed-run comparisons.}
+\label{fig:paired}
+\end{figure}
+
+These test observations do not overturn the selection rule. O has mean
+validation macro-F1 \BaseVal\%, above H's \HardVal\%, and is the locked
+recommendation. F's selected epochs are 8/3/3, versus O's 6/7/7, illustrating
+that validation-optimal checkpoints can behave differently on the held-out
+mixture. Thus the observed FFN deficit includes interaction with the fixed
+checkpoint-selection procedure; it is not proof that SiLU is intrinsically
+inferior to GELU. Promoting H only after examining its test advantage would be
+retrospective selection.
+
+An image-paired bootstrap with 2,000 resamples gives H an approximate
+95\% conditional accuracy-difference interval of $[0.3793,0.6789]$ points.
+Each resample uses the same image indices for both models and averages the
+correctness difference over the three fitted seed pairs. This calculation
+conditions on these fits and assumes independent images; it excludes scene/crop
+dependence, retraining uncertainty, and multiple-comparison correction. We do
+not interpret it as general statistical significance. The three-seed sample
+SD likewise does not establish a population-level confidence interval.
+
+\subsection{What the activation measurements explain}
+We record SE gates and local derivative proxies on validation images after
+adaptation. Table~\ref{tab:diagnostics} averages within-block statistics over
+two blocks and three seeds; it is not a pooled gate variance. Saturation proxies
+count gates below 0.05 and above 0.95.
+
+\begin{table}[t]
+\caption{Measured validation gate statistics: original O versus H.}
+\label{tab:diagnostics}
+\centering\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Statistic & O & H \\
+\midrule
+Gate mean & 0.5116 & 0.5045 \\
+Mean within-block gate SD & 0.2240 & 0.1917 \\
+Gates $<0.05$ (\%) & 1.86 & 2.50 \\
+Gates $>0.95$ (\%) & 0.58 & 0.94 \\
+Mean absolute local gate derivative & 0.1970 & 0.1628 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+H's favorable test difference occurs despite lower average gate derivatives
+and more extreme gates. A general ``less saturation gives better gradients''
+account is therefore inconsistent with these measurements. The piecewise-linear
+gate changes moderate channel weights and permits exact suppression/passage of
+tail responses; the reduced within-block spread characterizes a different
+weighting regime. This is a plausible interpretation, not demonstrated causal
+mediation or evidence of semantic channel selection.
+
+For S, the mean absolute derivative of the SE hidden activation rises from
+0.1951 to 0.2707, alongside its small 0.1363-point test gain. SH has a similar
+hidden derivative, 0.2733, but essentially no mean macro-F1 advantage. A larger
+local derivative is consequently insufficient to explain transfer behavior.
+FFN substitution perturbs the pretrained representation before GRN; its negative
+result cautions against treating all nonlinearities as interchangeable. Longer
+adaptation or full-model training could yield different outcomes.
+
+\subsection{Cost and reproducibility}
+An eight-epoch run takes approximately 52 seconds after shared prefix and head
+preparation, with about 3.32 GiB peak PyTorch-allocated memory including the common
+cache. Warmed, synchronized stage-4/norm/head inference costs 0.198--0.199 ms per
+image at batch 128 for all conditions; this excludes prefix computation and
+transfers. The measurements do not demonstrate an end-to-end speed gain.
+The saved Kaggle version contains 63 output files, including all epoch logs,
+held-out probabilities, per-class/group metrics, activation diagnostics, source
+pins, and five seed-42 tail checkpoints. Repository metrics were transcribed
+from persisted displayed records and their aggregates independently checked;
+the full binary bundle remains on Kaggle~\cite{artifact}.
+
+\section{Limits and Conclusion}
+This single-dataset, single-backbone study uses three seeds, deterministic crops,
+and short partial adaptation. It does not reproduce the source papers' full
+training or establish robustness to every nuisance. Possible ImageNet/PASCAL
+pretraining overlap, residual scene dependence, shifted validation labels, and
+previously observed benchmark results limit external validity. Activation
+statistics are observational, and the elementary bound in~\eqref{eq:bound}
+does not explain the learned classifier's generalization. Further datasets,
+backbones, longer budgets, and independent checkpoint-selection tests are needed
+before recommending a general replacement.
+
+Under the declared protocol, changing the SE output gate produces a small,
+consistent paired test difference, whereas changing FFN GELU produces a large
+negative difference. The original nevertheless remains validation-best. The
+practical result is a reproducible location-specific comparison with explicit
+selection boundaries, rather than an assertion that newer activations must
+improve a pretrained large-kernel network.
+
+\section*{Acknowledgment}
+OpenAI ChatGPT (Codex) assisted experiment-code development, drafting of the
+abstract and Sections I--V, and preparation of the figure-generation code. Reported scores
+originate from executed Kaggle experiments; the figures are data-driven vector
+graphics, not generative images.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

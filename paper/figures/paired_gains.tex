@@ -1,0 +1,31 @@
+\begin{tikzpicture}
+\begin{axis}[name=se,width=.98\columnwidth,height=38mm,
+    scale only axis=false,xmin=-.45,xmax=.45,ymin=.5,ymax=3.5,
+    ytick={1,2,3},yticklabels={SH,H,S},
+    xtick={-.4,-.2,0,.2,.4},tick label style={font=\scriptsize},
+    label style={font=\footnotesize},xlabel={(a) SE changes: paired macro-F1 gain (pp)},
+    grid=major,grid style={ink!12},
+    legend style={font=\scriptsize,draw=none,at={(.5,1.02)},anchor=south,legend columns=4},
+    clip=false]
+\addplot[ink!75,only marks,mark=o,mark size=1.8pt] table[x=s42,y expr=\thisrow{y}+.09]{generated/paired_se.dat};
+\addlegendentry{42}
+\addplot[ink!75,only marks,mark=square,mark size=1.8pt] table[x=s123,y=y]{generated/paired_se.dat};
+\addlegendentry{123}
+\addplot[ink!75,only marks,mark=triangle,mark size=2pt] table[x=s2026,y expr=\thisrow{y}-.09]{generated/paired_se.dat};
+\addlegendentry{2026}
+\addplot[amber,only marks,mark=diamond*,mark size=2.4pt] table[x=mean,y=y]{generated/paired_se.dat};
+\addlegendentry{Mean}
+\draw[dashed,ink!75] (axis cs:0,.5)--(axis cs:0,3.5);
+\end{axis}
+\begin{axis}[at={(se.below south west)},yshift=-10mm,anchor=north west,width=.98\columnwidth,height=25mm,
+    xmin=-5,xmax=.5,ymin=.5,ymax=1.5,ytick={1},yticklabels={F},
+    xtick={-5,-4,-3,-2,-1,0},tick label style={font=\scriptsize},
+    label style={font=\footnotesize},xlabel={(b) FFN change: paired macro-F1 gain (pp)},
+    grid=major,grid style={ink!12}]
+\addplot[ink!75,only marks,mark=o,mark size=1.8pt] table[x=s42,y expr=\thisrow{y}+.09]{generated/paired_ffn.dat};
+\addplot[ink!75,only marks,mark=square,mark size=1.8pt] table[x=s123,y=y]{generated/paired_ffn.dat};
+\addplot[ink!75,only marks,mark=triangle,mark size=2pt] table[x=s2026,y expr=\thisrow{y}-.09]{generated/paired_ffn.dat};
+\addplot[amber,only marks,mark=diamond*,mark size=2.4pt] table[x=mean,y=y]{generated/paired_ffn.dat};
+\draw[dashed,ink!75] (axis cs:0,.5)--(axis cs:0,1.5);
+\end{axis}
+\end{tikzpicture}

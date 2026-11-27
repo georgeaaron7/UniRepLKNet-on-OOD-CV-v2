@@ -91,6 +91,22 @@ See [fixed protocol](docs/activation_study_protocol.md),
 The contribution is a scoped architecture adaptation and controlled ablation;
 targeted searches do not prove global novelty.
 
+## Four-page manuscript and editable diagrams
+
+- [Read the PDF](output/pdf/activation_letter.pdf).
+- [LaTeX source and build guide](paper/README.md), including original TikZ
+  diagrams of the stage layout, expanded LarK block, SE activation sites,
+  analytic gate responses, and paired-seed results.
+- [Complete source ZIP](output/pdf/activation_letter_source.zip), with sources,
+  build scripts, numeric inputs, and the checked PDF.
+
+With Python 3 and Tectonic installed, run `make paper` from this repository's
+root. Numeric tables and plots regenerate from the recorded Kaggle metrics;
+paper edits need no GPU. The manuscript has four pages including references,
+standard IEEEtran body text, and the three requested authors. It is provided
+for author review; see [submission notes](output/pdf/submission_notes.md) and
+the [bounded originality check](output/pdf/originality_and_technical_check.md).
+
 ## Earlier experiments
 
 The [original frozen-transfer study](https://www.kaggle.com/code/aarooongeorge/unireplknet-on-ood-cv-v2-tpami-transfer-study?scriptVersionId=367303127)
