@@ -1,7 +1,7 @@
 {
   "scope": "Local exact-phrase comparison against eight retrieved primary-source preprints; references excluded from manuscript body.",
   "limitations": "Not a comprehensive plagiarism determination or similarity percentage. No Turnitin, iThenticate, closed publisher corpus, semantic-plagiarism engine, or whole-web coverage. Ideas, equations, and source attribution require human review.",
-  "manuscript_sha256": "5ed9757791a4df0653ba858ae032fdab7344562552e58ff6c1aefde9cbe1fb31",
+  "manuscript_sha256": "c1b859452722e6295b095c186c83e8d0e4dfdc991628a0ac1357e48d10afafcb",
   "pages": 4,
   "body_tokens": 2474,
   "sources": [

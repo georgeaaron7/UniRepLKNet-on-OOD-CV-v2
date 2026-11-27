@@ -1,8 +1,8 @@
 {
   "pdf": "activation_letter.pdf",
-  "pdf_sha256": "5ed9757791a4df0653ba858ae032fdab7344562552e58ff6c1aefde9cbe1fb31",
+  "pdf_sha256": "c1b859452722e6295b095c186c83e8d0e4dfdc991628a0ac1357e48d10afafcb",
   "source_archive": "activation_letter_source.zip",
-  "source_archive_sha256": "269252caa318822dd77244b03ae215dbbaa458d998d17787e51373843deeb3f1",
+  "source_archive_sha256": "3aa05ec8701e7fc5bf376caccdc7ad8b28cc1dd06f172c7bf8f53257f97534c8",
   "page_count": 4,
   "source_files": 29,
   "current_bounded_overlap_report_included": true,
