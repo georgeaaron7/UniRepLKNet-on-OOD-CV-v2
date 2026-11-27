@@ -5,6 +5,14 @@ the existing IEEE TPAMI 2025 UniRepLKNet model / IEEE TPAMI 2024 OOD-CV-v2 proje
 The new contribution is a scoped architecture modification and controlled
 ablation, rather than only applying an unchanged model to another dataset.
 
+## Completed outcome
+
+All 15 Kaggle runs completed. The hard-sigmoid candidate recorded an exploratory
++0.23 pp mean test macro-F1 and +0.52 pp accuracy difference from the equally
+trained original; the original remained validation-best. FFN GELU→SiLU lost
+about 3.05 macro-F1 points. See [measured results and mechanism discussion](activation_results.md)
+for all conditions, seed variability, gate diagnostics, and the selection caveat.
+
 ## Where the changes are
 
 The figure in the faculty discussion shows three different nonlinearities:

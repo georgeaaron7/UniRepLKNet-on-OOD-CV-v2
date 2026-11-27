@@ -1,18 +1,9 @@
-# UniRepLKNet-P on OOD-CV-v2
+# UniRepLKNet-P LarK activation study on OOD-CV-v2
 
-**Faculty-requested extension (27 November 2026):** a controlled LarK activation
-ablation is being executed on Kaggle. Compare the equally fine-tuned original
-with SE ReLU→SiLU, sigmoid→hard-sigmoid, both changes, and FFN GELU→SiLU, using
-three paired seeds. Only the final stage's two LarK blocks are changed and trained;
-the earlier prefix is fixed. No activation-related improvement is claimed before
-the run completes. [Protocol](docs/activation_study_protocol.md),
-[faculty explanation](docs/faculty_activation_brief.md),
-[new notebook](notebooks/unireplknet_activation_ablation.ipynb), and
-[Kaggle editor](https://www.kaggle.com/code/aarooongeorge/unireplknet-lark-activation-ablation-on-ood-cv-v2/edit).
-
-A completed Kaggle computer vision project combining an existing model from one
-IEEE Transactions paper with an existing dataset from another. Both source
-journal publications fall within 2024–2026:
+Completed on Kaggle on **27 November 2026** in response to the faculty request
+for an explicit model architecture modification and original-versus-modified
+comparison. The existing model and dataset still come from separate qualifying
+IEEE Transactions papers:
 
 - **Model:** Zhang, Ding & Yue, *Scaling Up Your Kernels: Large Kernel Design in
   ConvNets Toward Universal Representations*, IEEE TPAMI, **2025**.
@@ -21,62 +12,93 @@ journal publications fall within 2024–2026:
   Out-of-Distribution Shifts of Individual Nuisances in Natural Images*, IEEE
   TPAMI, **2024**. [DOI](https://doi.org/10.1109/TPAMI.2024.3462293).
 
-The contribution is a candidate previously unreported model–dataset application
-with documented experiments. Targeted searches found no direct prior evaluation;
-this is not proof of a world-first combination. See
-[source verification and novelty audit](docs/ieee_source_verification.md).
+[Open the completed Kaggle activation study, Version 1](https://www.kaggle.com/code/aarooongeorge/unireplknet-lark-activation-ablation-on-ood-cv-v2?scriptVersionId=374723711).
+The notebook is private in the signed-in account. The GPU session was stopped
+once its successful version and output files were verified.
 
-## Completed experiment
+## What changed
 
-The results in this section belong to the **original frozen-transfer study**.
-They are not results of the activation ablation, which has its own matched control.
+Modify and fine-tune only **the final stage's two LarK blocks**, final norm,
+and classifier; keep earlier stages and downsampling fixed. Compare the original
+with SE ReLU→SiLU, SE sigmoid→hard-sigmoid, both SE changes, and FFN GELU→SiLU.
+No new activation is invented. Every condition has the same 4,770,058 trainable
+parameters, pretrained tensors, head initialization, data, optimizer budget,
+and paired minibatch order. Three seeds × eight epochs × five conditions =
+**15 runs / 120 epochs** on one Kaggle T4.
 
-[Open saved Kaggle Version 1](https://www.kaggle.com/code/aarooongeorge/unireplknet-on-ood-cv-v2-tpami-transfer-study?scriptVersionId=367303127).
-The notebook is private in the signed-in account. All model computation ran on
-Kaggle; the T4 session was stopped after saving its outputs.
+The sigmoid is a functional call in official code, so the SE forward is explicitly
+modified. GRN, residuals, kernels, channels, and stem activations are unchanged.
+[Architecture diagrams](docs/activation_architecture.md) and
+[faculty explanation](docs/faculty_activation_brief.md) show the exact changes.
 
-| Frozen encoder + linear classifier | Test accuracy | Test macro-F1 |
+## Measured results
+
+Mean ± sample SD across the three paired seeds; percentages:
+
+| Condition | Test accuracy | Test macro-F1 |
 |---|---:|---:|
-| ResNet-18 baseline | 69.84% | 69.74% |
-| UniRepLKNet-P | 77.63% | 77.69% |
+| Equally fine-tuned original | 77.37 ± 0.33 | 77.85 ± 0.28 |
+| SE ReLU→SiLU | 77.72 ± 0.09 | 77.99 ± 0.28 |
+| SE sigmoid→hard-sigmoid | **77.89 ± 0.08** | **78.08 ± 0.24** |
+| Both SE changes | 77.69 ± 0.16 | 77.86 ± 0.11 |
+| FFN GELU→SiLU | 73.55 ± 2.35 | 74.80 ± 1.65 |
 
-The macro-F1 gain is **7.95 percentage points** under the declared protocol.
-Train: 8,588 images; validation: 4,059; held-out test: 17,135. Classifier
-regularization was selected using labeled phase-1 validation, so this is not
-source-only domain generalization. Scores are not directly comparable with
-end-to-end fine-tuning results in the dataset paper.
+Hard-sigmoid recorded an **exploratory +0.23 pp macro-F1 / +0.52 pp accuracy**
+difference from the equally trained original. Its paired macro-F1 gains were
+positive in all three seeds. However, **the original won on validation** and
+remains the locked validation-selected recommendation. The test observation is
+not a validation-selected win, a general improvement, or a SOTA claim. The FFN
+replacement's negative result is retained. Full [results and interpretation](docs/activation_results.md)
+explain this distinction and the measured gate diagnostics.
 
-The saved Output tab contains **40 files**, including `unireplknet_oodcv.zip`
-(114.65 MB), a measured report, confusion matrices, nuisance-group accuracy,
-label-efficiency and error plots, validation searches, predictions, integrity
-records, source/environment pins, and the fitted linear classifier. Download
-that ZIP from Kaggle's Output tab. Executed outputs remain on Kaggle; the local
-notebook is reproducible source without copied execution outputs.
+Train / validation / test counts after the same exact-RGB audit: 8,588 / 4,059 /
+17,135. Epoch and architecture selection use phase-1 validation only. Phase-2
+is scored afterward. Earlier test results were known, so this is exploratory;
+shifted validation labels mean it is not source-only domain generalization.
+
+## Evidence and outputs
+
+- [Observed 15-run metrics](results/activation_study/observed_test_metrics.csv),
+  [aggregate summary](results/activation_study/summary.csv), and
+  [provenance](results/activation_study/provenance.json) are in this repository.
+  These displayed Kaggle records were transcribed and their aggregates verified;
+  they are not a download of the full output archive.
+- The saved Kaggle Output tab contains **63 files**, including
+  **activation_study.zip (107.72 MB)**: generated report, five figures, every
+  epoch/seed metric, test probabilities, per-class/group scores, gate diagnostics,
+  selection lock, source/environment pins, and five seed-42 stage-4 checkpoints.
+  Full binary artifacts remain on Kaggle. Raw images, prefix caches, and original
+  pretrained weights are excluded from the bundle.
+- Runtime checks passed for original equivalence, identical initial tensors,
+  equal parameter counts, finite backward gradients, bounded gates, cached prefix
+  equivalence, and all final score/run-count assertions.
 
 ## Reproduce on Kaggle
 
-1. Import `notebooks/unireplknet_oodcv.ipynb` into Kaggle.
-2. Enable Internet, select an available GPU, and wait for the setting to apply.
-3. Run All. Official data, code, and checkpoint are downloaded automatically.
-4. Save a version with output files; download `unireplknet_oodcv.zip` from Output.
+1. Import [the activation notebook](notebooks/unireplknet_activation_ablation.ipynb).
+2. Enable Internet, select a GPU, wait for editor/settings to apply, then Run All.
+3. Save a version with output files. Download `activation_study.zip` from Output.
 
-Both encoders remain frozen. Identical preprocessing and a validation-selected
-logistic regression are used, with 10%, 25%, and 100% training-label conditions.
-The notebook audits exact image duplicates and logs unused or repeated labels.
-Raw images and pretrained weights are not redistributed in the output bundle.
+[Readable source](notebooks/unireplknet_activation_ablation.py).
+Rebuild with `python3 tools/build_notebook.py unireplknet_activation_ablation.py`.
+The local notebook has reproducible source; executed outputs are in the saved
+Kaggle version. All model computation ran on Kaggle.
 
-## Project files
+See [fixed protocol](docs/activation_study_protocol.md),
+[faculty brief](docs/faculty_activation_brief.md),
+[source verification and novelty limits](docs/ieee_source_verification.md),
+[BibTeX](docs/ieee_sources.bib), and [run status](docs/run_status.md).
+The contribution is a scoped architecture adaptation and controlled ablation;
+targeted searches do not prove global novelty.
 
-- [Notebook](notebooks/unireplknet_oodcv.ipynb) and [readable source](notebooks/unireplknet_oodcv.py).
-- [Project scope and protocol](docs/tpami_project_proposal.md).
-- [Source verification](docs/ieee_source_verification.md) and [BibTeX](docs/ieee_sources.bib).
-- [Measured results summary](docs/results_summary.md) and [execution status](docs/run_status.md).
+## Earlier experiments
 
-Rebuild with `python3 tools/build_notebook.py unireplknet_oodcv.py`.
-Code cells were syntax-checked locally; the actual experiment ran on Kaggle.
+The [original frozen-transfer study](https://www.kaggle.com/code/aarooongeorge/unireplknet-on-ood-cv-v2-tpami-transfer-study?scriptVersionId=367303127)
+used frozen UniRepLKNet-P vs ResNet-18 and measured 77.69% vs 69.74% macro-F1.
+Those numbers use a different training protocol and are not the activation
+study's causal control. Its [results](docs/results_summary.md),
+[proposal](docs/tpami_project_proposal.md), and notebook are retained separately.
 
-## Superseded preliminary work
-
-The earlier SigLIP 2 + RealWaste experiment does **not** meet the source-paper
-requirement and is retained only as preliminary work. Its files and scores must
-not be attributed to this TPAMI project.
+SigLIP 2 + RealWaste is superseded preliminary work and does **not** meet the
+IEEE Transactions source requirement. Its files and scores must not be attributed
+to either current UniRepLKNet study.

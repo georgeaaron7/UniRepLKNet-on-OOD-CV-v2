@@ -1,0 +1,20 @@
+{
+  "source": "Persisted Kaggle notebook Version 1, displayed HELD-OUT JSON records",
+  "url": "https://www.kaggle.com/code/aarooongeorge/unireplknet-lark-activation-ablation-on-ood-cv-v2?scriptVersionId=374723711",
+  "version_id": 374723711,
+  "run_date": "2026-11-27",
+  "export_method": "Transcribed displayed records; summary recomputed with Python standard library. Not a downloaded copy of the full output archive.",
+  "run_hash": "c1184e71a2776c78f17f41fe80defe454c432aeea63580b20b07e7dfbcada717",
+  "manifest_sha256": "690d0c19c7213237acc1b48b6096e9d0534a2a1d9eeb2069f9e719b3194ad5a4",
+  "conditions": 15,
+  "epochs_per_run": 8,
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "validation_selected_variant": "original",
+  "metric_values": "proportions in observed_test_metrics.csv; percentages and percentage points in summary.csv",
+  "observed_test_metrics_sha256": "20960437b16fd7c660ff6835473bd40e7e2f1ad481d87e886c211b57415be85b",
+  "full_artifacts": "63 saved Kaggle output files; activation_study.zip shown as 107.72 MB; includes plots, full probabilities, diagnostics, histories and five seed-42 checkpoints."
+}

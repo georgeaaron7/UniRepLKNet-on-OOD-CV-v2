@@ -89,9 +89,12 @@ other models/tasks; a blanket first-ever activation replacement claim is invalid
 The contribution is this scoped architecture adaptation, controlled comparisons,
 and its measured behavior on OOD-CV-v2. Outcomes must be reported as observed.
 
-## Execution status
+## Completed execution
 
-Source prepared in `notebooks/unireplknet_activation_ablation.py` and `.ipynb`.
-All cells pass syntax checks. Runtime checks and experiments must run on Kaggle;
-no improvement is claimed before those complete. The notebook generates the full
-report and figures from actual predictions, including a negative result.
+All 15 runs and held-out evaluations completed on Kaggle. Runtime architecture,
+cache-equivalence, and final numerical checks passed. The original remained
+validation-best; hard-sigmoid recorded a small exploratory test gain. See
+[`activation_results.md`](activation_results.md) and the
+[saved Kaggle version](https://www.kaggle.com/code/aarooongeorge/unireplknet-lark-activation-ablation-on-ood-cv-v2?scriptVersionId=374723711).
+Source is in `notebooks/unireplknet_activation_ablation.py` and `.ipynb`.
+The report preserves all favorable and unfavorable outcomes.

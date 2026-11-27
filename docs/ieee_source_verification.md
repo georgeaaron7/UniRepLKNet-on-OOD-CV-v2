@@ -35,6 +35,11 @@ IEEE Transactions **journal publication dates**, not the first preprint dates.
 
 ## Proposed combination and scope
 
+The following describes the original frozen-transfer project. The later
+faculty request adds a matched final-stage activation ablation; see
+[`activation_study_protocol.md`](activation_study_protocol.md). Both IEEE journal
+source papers remain the same.
+
 **UniRepLKNet-P + OOD-CV-v2 image classification.** Apply the already released
 ImageNet-pretrained model to the existing ten-class robustness dataset. Use a
 frozen encoder and linear classifier initially, with a ResNet baseline. Document

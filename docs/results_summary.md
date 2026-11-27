@@ -1,4 +1,8 @@
-# Measured Kaggle results
+# Original frozen-transfer Kaggle results
+
+These are the original experiment's measured results. They do not measure an
+activation modification. See `activation_study_protocol.md` for the separately
+controlled faculty-requested extension.
 
 Run date: 9 November 2026. Model: UniRepLKNet-P from IEEE TPAMI 2025
 ([paper A](https://doi.org/10.1109/TPAMI.2025.3600702)). Dataset: OOD-CV-v2 from

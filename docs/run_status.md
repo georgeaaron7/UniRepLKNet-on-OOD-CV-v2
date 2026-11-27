@@ -1,24 +1,42 @@
 # Execution status
 
-## Faculty activation extension — 27 November 2026
+## Completed faculty activation extension — 27 November 2026
 
-The updated request requires a model architecture change and an explicit original
-vs modified comparison. `notebooks/unireplknet_activation_ablation.ipynb` implements
-five matched conditions, three paired seeds, and eight-epoch final-stage
-fine-tuning. Source and protocol were committed before execution (`ebc308f`).
-Both original source publications remain IEEE TPAMI 2025 / 2024.
+All 15 matched fine-tuning runs (five conditions, three seeds, eight epochs) and
+all held-out comparisons completed on one Kaggle Tesla T4. Each condition has
+4,770,058 trainable parameters. Release/manifest hashes matched the earlier run.
+Architecture, finite-backward, cached-prefix numeric, score-range, and run-count
+checks passed. A dtype-only cache assertion was corrected before training
+(commit `8888775`); no training result preceded that correction.
 
-Kaggle editor:
-https://www.kaggle.com/code/aarooongeorge/unireplknet-lark-activation-ablation-on-ood-cv-v2/edit
+Saved successful Kaggle Quick Version 1, with output files:
+https://www.kaggle.com/code/aarooongeorge/unireplknet-lark-activation-ablation-on-ood-cv-v2?scriptVersionId=374723711
 
-Import from the pinned GitHub notebook URL succeeded. The GPU runtime was verified
-as Tesla T4 (14.56 GiB). The release and manifest hashes match the earlier run.
-Architecture checks passed with 4,770,058 trainable parameters per condition.
-A dtype-only cache assertion was corrected before training (`8888775`), and the
-actual prefix/tail numeric checks then passed. All 15 paired fine-tuning runs are
-in progress. No activation-improvement claim is made before their evaluation. The previous frozen-transfer
-scores below belong to the earlier experiment, not the activation variants.
-See `activation_study_protocol.md` and `faculty_activation_brief.md`.
+Version name: `Completed activation ablation - 15 matched runs`. Verified 63
+saved files, including `activation_study.zip` (107.72 MB), report, five figures,
+full predictions, histories, diagnostics, manifests, and five seed-42 checkpoints.
+All report figures were verified loaded in the notebook. Quick Save's displayed
+10.2-second runtime is the save job, not the experiment duration. The measured
+training runtime was about 52 seconds per eight-epoch condition. The report's
+elapsed session time includes preparation/debugging. The GPU session was stopped.
+
+Original test accuracy / macro-F1: 77.3660% / 77.8513% (three-seed means).
+Hard-sigmoid: 77.8874% / 78.0782%; paired macro-F1 difference +0.2269 pp.
+The original had the highest mean validation score and stayed the locked
+recommendation. Modified test gains are exploratory; FFN SiLU's −3.0467 pp
+macro-F1 result is retained. See `activation_results.md` for full interpretation.
+
+Local metrics were transcribed from the persisted displayed HELD-OUT records and
+aggregates verified; provenance is recorded under `results/activation_study/`.
+The full output archive and figures/checkpoints remain on Kaggle. A browser
+binary-download attempt returned no file, and exporting an inline figure was
+blocked by browser URL policy; no successful local archive/image export is claimed.
+This does not affect the saved Kaggle artifacts or verified numerical results.
+
+Source/protocol were committed before execution (`ebc308f`), followed by the dtype
+fix and report rendering/checkpoint-export corrections. Both original qualifying
+IEEE TPAMI sources remain 2025 / 2024. The earlier frozen-transfer results below
+are separate from the new equally fine-tuned control.
 
 ## Current publication requirement
 

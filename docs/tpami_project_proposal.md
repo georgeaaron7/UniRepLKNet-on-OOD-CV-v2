@@ -1,5 +1,11 @@
 # UniRepLKNet-P + OOD-CV-v2
 
+This file records the **original frozen-transfer study**. The faculty-requested
+architecture extension is specified separately in
+[`activation_study_protocol.md`](activation_study_protocol.md), with
+[original/modified diagrams](activation_architecture.md). Its matched fine-tuned
+control must be used when assessing activation changes.
+
 **Title:** Frozen large-kernel representations for classification under real
 distribution shifts: a UniRepLKNet-P evaluation on OOD-CV-v2.
 
